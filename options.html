@@ -1,0 +1,121 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Endgame Alarm — Options</title>
+    <style>
+      :root { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        max-width: 640px;
+        margin: 24px auto;
+        padding: 0 20px 80px;
+        color: #111827;
+        line-height: 1.45;
+      }
+      h1 { font-size: 22px; margin: 0 0 4px; }
+      .sub { color: #6b7280; margin-bottom: 20px; font-size: 13px; }
+
+      .banner { padding: 12px 14px; border-radius: 8px; margin-bottom: 18px; font-size: 13px; }
+      .banner.ok { background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; }
+      .banner.warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; }
+
+      fieldset { border: 1px solid #e5e7eb; border-radius: 10px; padding: 14px 18px 18px; margin-bottom: 16px; background: #ffffff; }
+      legend { font-weight: 700; padding: 0 6px; font-size: 14px; }
+      .step { font-size: 11px; color: #6b7280; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 4px; }
+
+      label { display: block; margin: 12px 0 4px; font-size: 13px; font-weight: 600; }
+      input[type="text"], input[type="url"], input[type="number"] {
+        width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px;
+      }
+      input:focus { outline: 2px solid #2563eb; outline-offset: -1px; }
+      .row { display: flex; gap: 12px; flex-wrap: wrap; }
+      .row > div { flex: 1; min-width: 160px; }
+      .hint { color: #6b7280; font-size: 12px; margin-top: 4px; }
+      .hint code { background: #f3f4f6; padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+
+      details { margin-top: 8px; }
+      summary { cursor: pointer; color: #2563eb; font-size: 12px; }
+      details[open] summary { margin-bottom: 8px; }
+
+      .toggle { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; }
+      .toggle input { width: 18px; height: 18px; }
+      .toggle label { margin: 0; font-size: 14px; cursor: pointer; }
+
+      .actions { position: fixed; bottom: 0; left: 0; right: 0; background: white; border-top: 1px solid #e5e7eb; padding: 12px 20px; display: flex; gap: 8px; align-items: center; justify-content: center; box-shadow: 0 -2px 8px rgba(0,0,0,.04); }
+      .actions-inner { max-width: 640px; width: 100%; display: flex; gap: 8px; align-items: center; }
+      button {
+        padding: 9px 16px; border: 1px solid #e5e7eb; border-radius: 6px; background: white; color: #111827;
+        font-size: 13px; font-weight: 600; cursor: pointer;
+      }
+      button:hover { background: #f9fafb; }
+      button.primary { background: #2563eb; border-color: #2563eb; color: white; }
+      button.primary:hover { background: #1d4ed8; }
+      button.danger { background: white; color: #b91c1c; border-color: #fecaca; }
+      button.danger:hover { background: #fef2f2; }
+      #status { font-size: 13px; color: #15803d; margin-left: auto; }
+    </style>
+  </head>
+  <body>
+    <h1>Endgame Alarm — Options</h1>
+    <div class="sub">Watch a Gamefound campaign's Endgame countdown. Loud desktop notifications when it drops under your threshold.</div>
+
+    <div id="readyBanner" class="banner ok" style="display:none;">Ready to monitor. Flip the toggle below to start.</div>
+    <div id="setupBanner" class="banner warn" style="display:none;">Missing: <span id="missingList"></span></div>
+
+    <div class="toggle" style="margin-bottom: 16px;">
+      <input type="checkbox" id="enabled" />
+      <label for="enabled">Monitoring enabled</label>
+    </div>
+
+    <fieldset>
+      <div class="step">Step 1</div>
+      <legend>Campaign</legend>
+      <label for="campaignUrl">Gamefound campaign URL</label>
+      <input type="url" id="campaignUrl" placeholder="https://gamefound.com/en/projects/..." />
+      <div class="hint">Paste the full project URL from your browser's address bar.</div>
+
+      <details>
+        <summary>Advanced: custom CSS selector for the timer</summary>
+        <label for="customSelector">Custom selector (optional)</label>
+        <input type="text" id="customSelector" placeholder="e.g. [data-qa='project-summary:EndgameTimer']" />
+        <div class="hint">Leave blank to use auto-detection. Override only if Gamefound changes their HTML.</div>
+      </details>
+    </fieldset>
+
+    <fieldset>
+      <div class="step">Step 2</div>
+      <legend>When to alert &amp; how often</legend>
+      <div class="row">
+        <div>
+          <label for="thresholdSeconds">Trigger threshold (seconds)</label>
+          <input type="number" id="thresholdSeconds" min="1" />
+          <div class="hint">Notifications start when remaining time ≤ this. <code>300</code> = 5 min, <code>600</code> = 10 min.</div>
+        </div>
+        <div>
+          <label for="pollIntervalSeconds">Poll every (seconds)</label>
+          <input type="number" id="pollIntervalSeconds" min="6" />
+          <div class="hint">How often to check the campaign. Min 6.</div>
+        </div>
+        <div>
+          <label for="spamIntervalSeconds">Spam interval (seconds)</label>
+          <input type="number" id="spamIntervalSeconds" min="6" />
+          <div class="hint">After it trips, fire a new notification every N seconds. Min 6.</div>
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="actions">
+      <div class="actions-inner">
+        <button id="save" class="primary">Save</button>
+        <button id="test">Test notification</button>
+        <button id="poll">Check now</button>
+        <button id="reset" class="danger">Reset trip state</button>
+        <span id="status"></span>
+      </div>
+    </div>
+
+    <script src="options.js"></script>
+  </body>
+</html>
